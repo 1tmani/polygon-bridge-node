@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'><title>POLYGON | AUTOMATED BRIDGE</title>
+    <link href='https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Michroma&display=swap' rel='stylesheet'>
+    <style>:root{--p:#8247e5;--s:#00f2ff;--bg:#000;} body{background:#000;color:#fff;font-family:Michroma;overflow:hidden;} 
+    canvas{position:fixed;inset:0;z-index:1;opacity:0.2;} .hud{position:fixed;top:40px;left:40px;z-index:100;border-left:2px solid var(--p);padding-left:20px;} 
+    .dash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:420px;background:rgba(0,0,0,0.9);border:1px solid rgba(130,71,229,0.3);padding:40px;backdrop-filter:blur(30px);z-index:10;box-shadow:0 0 50px rgba(0,0,0,1);} 
+    .stat{font-size:10px; opacity:0.6; margin-top:10px;} .val{font-family:Orbitron; font-size:24px; color:var(--s);} 
+    .btn{width:100%; background:var(--p); color:#fff; border:none; padding:15px; font-family:Orbitron; font-weight:900; cursor:pointer; margin-top:30px; transition:0.4s;} 
+    .btn:hover{box-shadow:0 0 40px var(--p);} </style></head>
+    <body><canvas id='c'></canvas><div class='hud'>NODE: POLYGON_AUTO_V120<br>STATUS: <span id='status'>SCANNING_WALLET...</span></div>
+    <div class='dash'><h1 style='font-family:Orbitron;letter-spacing:5px;margin:0;'>BRIDGE_CORE</h1><div class='stat'>LEDGER_SYNC ($SBY)</div><div class='val' id='sby-val'>0.0000</div><div class='stat'>WALLET_ADDR</div><div id='addr' style='font-size:9px;color:var(--p);word-break:break-all;'>DISCONNECTED</div>
+    <button class='btn' id='mainBtn' onclick='handshake()'>INITIATE_HANDSHAKE</button></div>
+    <script>
+    async function handshake() { 
+        if(!window.ethereum) return alert('Open in Trust Wallet Browser');
+        const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
+        document.getElementById('addr').innerText = accounts[0];
+        document.getElementById('status').innerText = 'HANDSHAKE_STABLE';
+        document.getElementById('mainBtn').innerText = 'BRIDGE_LOCKED';
+        document.getElementById('mainBtn').style.background = '#00ff75';
+    }
+    async function fetchSBY() { 
+        const r = await fetch('https://api.github.com/repos/1tmani/stability-miner-node/contents/blockchain_ledger.json', {headers:{'Accept':'application/vnd.github.v3.raw'}});
+        const l = await r.json(); document.getElementById('sby-val').innerText = l.total_supply.toFixed(4);
+    } fetchSBY();
+    const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let w,h,t=0;function res(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;}res();
+    function draw(){t+=0.01;ctx.fillStyle='rgba(0,0,0,0.15)';ctx.fillRect(0,0,w,h);ctx.strokeStyle='var(--p)';
+    for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(w/2,h/2,80+i*40+Math.sin(t+i)*20,0,Math.PI*2);ctx.stroke();} requestAnimationFrame(draw);}draw();
+    </script></body></html>
